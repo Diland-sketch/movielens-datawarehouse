@@ -1,128 +1,137 @@
-# MovieLens 25M — Data Warehouse para Análisis Cinematográfico
+# MovieLens 25M Data Warehouse
 
-Proyecto académico de Data Warehouse construido sobre el dataset público **MovieLens 25M**, publicado por [GroupLens Research](https://grouplens.org/datasets/movielens/25m/) (Universidad de Minnesota).
-Equipo 07, Ingeniería de Sistemas, Universidad Popular del Cesar. Curso de Bases de Datos Avanzadas.
+A PostgreSQL 17 analytical warehouse built from the public MovieLens 25M dataset. The academic team modeled ratings, tags, and genome relevance as a dimensional constellation and organized the work in Bronze, Silver, and Gold layers.
 
-> **Estado del proyecto (18 oct 2026):** Arquitectura Medallion implementada sobre PostgreSQL 17.
-> Bronce y Plata (11 de 11 tablas) están cargadas y validadas; Oro tiene 12 vistas materializadas
-> y el pipeline de exportación a CSV y Google Sheets funciona. Los dashboards de Tableau están en construcción.
+![MovieLens Data Warehouse portfolio cover](assets/portfolio/cover.svg)
 
-## Resumen técnico
+[Download the 2× high-resolution LinkedIn cover](assets/portfolio/cover-linkedin-2x.png)
 
-| Capa | Contenido | Estado |
-|---|---|---|
-| Bronce (`bronze`) | 6 tablas, carga 1:1 de los CSV con `COPY`: 41.803.877 filas | Implementada y verificada |
-| Plata (`silver`) | Modelo dimensional en constelación: 3 tablas de hechos, 7 dimensiones y 1 tabla puente (11 tablas) con PK y FK | Implementada y validada |
-| Oro (`gold`) | 12 vistas materializadas que cubren 20 de los 21 requerimientos analíticos | Implementada (USR-03 pendiente) |
-| Exportación | Script Python: 12 CSV y 11 hojas de Google Sheets, solo datos agregados | Implementada y probada |
-| BI | Tableau Public: dashboards Panorama, Géneros y Películas/Tags | En construcción |
+## At a glance
 
-Dato de rendimiento medido: la misma consulta (valoraciones y promedio por año) tarda 4.435 ms
-sobre Plata y 4,4 ms sobre Oro.
-
-## Índice de la documentación
-
-| Documento | Contenido |
+| Area | Documented state |
 |---|---|
-| [docs/01-entendimiento-dataset.md](docs/01-entendimiento-dataset.md) | Qué es MovieLens 25M, estructura y estudio archivo por archivo |
-| [docs/volumetria.md](docs/volumetria.md) | Volumetría verificada por consulta: filas y peso en disco |
-| [docs/bronce.md](docs/bronce.md) | Capa Bronce: esquemas, tablas y carga |
-| [docs/02-diagrama-flujo-etl.md](docs/02-diagrama-flujo-etl.md) | Flujo del ETL |
-| [docs/etl-silver-corte-vertical.md](docs/etl-silver-corte-vertical.md) | Primer corte vertical de Plata (estado al 10 oct) |
-| [docs/04-code-review-etl.md](docs/04-code-review-etl.md) | Revisión de código del ETL |
-| [docs/05-silver-gold-exportacion.md](docs/05-silver-gold-exportacion.md) | Plata completa, Oro, exportación, decisiones y validaciones |
+| Storage | PostgreSQL 17 |
+| Bronze | 6 raw tables; 41,803,877 rows loaded with PostgreSQL `COPY` |
+| Silver | 11 dimensional tables: 3 fact tables, 7 dimensions, and 1 bridge |
+| Gold | 12 materialized views covering 20 of 21 analytical requirements; USR-03 remains open |
+| Export | Python exports 12 CSV files; optional Google Sheets export creates 11 sheets |
+| BI | Tableau dashboards are documented as in progress |
 
-## Estructura del repositorio
+The project report dates these results to 18 October 2026. The figures are historical team measurements, not a fresh run from this documentation branch; see [the detailed Silver/Gold report](docs/05-silver-gold-exportacion.md).
 
-```
-movielens-datawarehouse/
-├── database/    DDL: esquemas, tablas Bronce y tablas Plata
-│   ├── 00_crear_esquemas.sql
-│   ├── 01_tablas_bronze.sql
-│   ├── 03_tablas_silver.sql
-│   └── 04_ajuste_tablas_silver_pendientes.sql
-├── etl/
-│   ├── bronze/  02_cargar_bronze.sql (COPY de los 6 CSV)
-│   ├── silver/  01 a 07: dimensiones y hechos; 08: PK, FK y ANALYZE
-│   ├── gold/    01_vistas_materializadas.sql y 02_vistas_adicionales.sql
-│   └── export/  exportar_gold.py, requirements.txt y consultas/ (SQL de agregados)
-├── scripts/     verificacion_volumetria.sql
-├── docs/        Documentación y decisiones
-├── tableau/     Dashboards (los datos exportados NO se versionan)
-└── data/        Vacía en el repo: aquí van los CSV originales, ignorados por Git
+These counts and states come from the repository's October 2026 run notes. The performance comparison in the report covers one query only: 4,435 ms on Silver versus 4.4 ms on Gold under the recorded environment. It should not be generalized to other queries or machines.
+
+## Problem and solution
+
+The project turns MovieLens ratings, movies, tags, links, and genome scores into a reproducible analytical model. Bronze retains source-shaped tables; Silver resolves shared dimensions and multiple fact grains; Gold exposes pre-aggregated views for downstream analysis and export.
+
+The model is a **constellation**, rather than one star: ratings, user tags, and genome relevance have different grains and share selected dimensions. Genre membership is many-to-many and is represented with a bridge.
+
+## Architecture
+
+See [the architecture and data flow](docs/architecture/overview.md) for the Mermaid diagrams, table grains, and implementation boundaries.
+
+```mermaid
+flowchart LR
+  A["MovieLens 25M CSV files"] --> B["PostgreSQL COPY"]
+  B --> C["Bronze raw tables"]
+  C --> D["Silver dimensions, facts, bridge"]
+  D --> E["Gold materialized views"]
+  E --> F["CSV export"]
+  E --> G["Optional Google Sheets export"]
+  F --> H["Tableau workflow"]
 ```
 
-## Origen de los datos
+The Tableau stage is documented as in progress; the diagram does not imply a verified automated Tableau connection.
 
-- **Dataset:** MovieLens 25M (`ml-25m`): 25.000.095 calificaciones, 1.093.360 etiquetas y 62.423 películas, de 162.541 usuarios (1995 a 2019).
-- **Publicado por:** GroupLens Research, Universidad de Minnesota.
-- **Descarga oficial:** https://grouplens.org/datasets/movielens/25m/
-- **El dataset original NO se sube a este repositorio** (ver `.gitignore`): la licencia prohíbe su redistribución y su uso comercial.
-- **Por la misma razón** los CSV exportados de Oro (`tableau/datos/`) tampoco se versionan. Solo se exportan datos agregados, nunca filas por usuario.
+## Technologies and capabilities
 
-## Cómo reproducir el proyecto
+| Area | Implementation |
+|---|---|
+| Warehouse | PostgreSQL 17, SQL/PLpgSQL, schemas and relational constraints |
+| Ingestion and transformation | PostgreSQL `COPY`, SQL ELT across Bronze, Silver, and Gold |
+| Analytics | Dimensional constellation, fact grain design, genre bridge, materialized views |
+| Export | Python CSV export; optional Google Sheets API integration |
+| BI status | Tableau work is documented as in progress; no Tableau project is tracked |
 
-Requisitos: PostgreSQL 17, pgAdmin 4 o `psql`, Python 3.10 o superior y el dataset descargado.
+## Engineering decisions
 
-1. Cree la base `movielens_db` (UTF8).
-2. Ejecute en orden:
-   1. `database/00_crear_esquemas.sql` (esquemas `bronze`, `silver`, `gold`)
-   2. `database/01_tablas_bronze.sql`
-   3. `etl/bronze/02_cargar_bronze.sql` (ajuste dentro del script la ruta donde descargó los CSV)
-   4. `scripts/verificacion_volumetria.sql` (debe dar 41.803.877 filas en total)
-   5. `database/03_tablas_silver.sql` y `database/04_ajuste_tablas_silver_pendientes.sql`
-   6. `etl/silver/01` a `08`, en orden numérico. El `08` crea PK y FK después de la carga masiva.
-   7. `etl/gold/01_vistas_materializadas.sql` y `etl/gold/02_vistas_adicionales.sql`
-3. **Exportación:**
-```bash
-   pip install -r etl/export/requirements.txt
-   # PowerShell: $env:PGPASSWORD = "..."   (nunca en el código ni en el repo)
-   cd etl/export
-   python exportar_gold.py              # solo CSV, en tableau/datos/
-   python exportar_gold.py --sheets     # además Google Sheets (cuenta de servicio)
+- Keep separate facts for ratings, tags, and genome relevance because their grains differ.
+- Create foreign keys after bulk loading to reduce the reported load-time overhead.
+- Preserve missing `tmdb_id` and release year as SQL `NULL`; do not invent sentinel values.
+- Normalize tag text with `lower` and `trim`. The team documents one fewer Silver tag event after duplicate normalization.
+- Store additive counts and sums in Gold, then derive averages from those measures.
+- Use a movie–genre bridge for multi-valued genres.
+
+Decision context and trade-offs are recorded in [ADR 0001](docs/architecture/adr/0001-medallion-postgresql.md), [ADR 0002](docs/architecture/adr/0002-post-load-constraints.md), [ADR 0003](docs/architecture/adr/0003-source-semantics.md), and the [project report](docs/05-silver-gold-exportacion.md).
+
+## Reproduce the documented pipeline
+
+Requirements: PostgreSQL 17, Python 3.10+, and a local copy of the MovieLens 25M files. The source files are not stored in this repository.
+
+1. Create a UTF-8 database named `movielens_db`.
+2. Run `database/00_crear_esquemas.sql`, then `database/01_tablas_bronze.sql`.
+3. Update the source file paths in `etl/bronze/02_cargar_bronze.sql` and load Bronze.
+4. Run `scripts/verificacion_volumetria.sql` to compare counts with the documented run.
+5. Create Silver tables with `database/03_tablas_silver.sql` and apply `database/04_ajuste_tablas_silver_pendientes.sql`.
+6. Run `etl/silver/01` through `08` in numeric order.
+7. Run `etl/gold/01_vistas_materializadas.sql` and `etl/gold/02_vistas_adicionales.sql`.
+
+Export aggregated results to CSV:
+
+```powershell
+python -m pip install -r etl/export/requirements.txt
+$env:PGPASSWORD = "<local password>"
+Set-Location etl/export
+python exportar_gold.py
 ```
-   Para Sheets se usan las variables `GOOGLE_APPLICATION_CREDENTIALS` (ruta del JSON de la clave) y `SHEET_ID`.
-   El JSON de la clave debe quedar fuera del repositorio.
 
-## Decisiones principales
+Google Sheets is optional and requires a service-account file kept outside the repository plus `GOOGLE_APPLICATION_CREDENTIALS` and `SHEET_ID`:
 
-- Constelación de estrellas (3 hechos que comparten dimensiones): las calificaciones, las etiquetas y la relevancia del genoma tienen granularidades distintas.
-- Hora separada del día (`dim_hora`) y todo en UTC: el dataset no tiene ubicación del usuario.
-- Géneros con tabla puente (una película puede tener hasta 10): la suma por género supera el total, y está documentado.
-- `tmdb_id` nulo se conserva como `NULL` (107 casos) y el año de estreno nulo no se imputa (412 películas).
-- Etiquetas normalizadas con `lower` y `trim`: 73.051 textos distintos se reducen a 65.413. Una fila de Bronce colapsa por duplicado tras normalizar (Plata: 1.093.359).
-- Oro con medidas aditivas (conteos y sumas): los promedios se recalculan desde las sumas.
+```powershell
+python exportar_gold.py --sheets
+```
 
-## Limitaciones
+For safe credential handling and the exact scripts, follow the repository's [export notes](docs/05-silver-gold-exportacion.md). This documentation branch has not rerun the database pipeline.
 
-El dataset registra calificaciones, no visualizaciones. No tiene datos demográficos ni ubicación,
-los usuarios son una muestra con al menos 20 calificaciones (sesgo hacia usuarios activos) y el genoma
-cubre 13.816 películas (≈ 22,1 %). Todo análisis es conductual.
+## Repository map
 
-## Pendiente
-
-- Vista Oro para USR-03 (géneros distintos por usuario).
-- Dashboards de Tableau Public y storytelling.
-- Documento final en PDF.
-
-## Licencia y citación del dataset original
-
-> F. Maxwell Harper and Joseph A. Konstan. 2015. *The MovieLens Datasets: History and Context.* ACM Transactions on Interactive Intelligent Systems (TiiS) 5, 4: 19:1–19:19. https://doi.org/10.1145/2827872
-
-> Jesse Vig, Shilad Sen, and John Riedl. 2012. *The Tag Genome: Encoding Community Knowledge to Support Novel Interaction.* ACM Trans. Interact. Intell. Syst. 2, 3: 13:1–13:44. https://doi.org/10.1145/2362394.2362395
-
-## Equipo 07
-
-| Integrante | Rol |
+| Path | Purpose |
 |---|---|
-| Diland Lopez | Ingeniero de Datos |
-| Ivan Güette | Arquitecto de Datos |
-| Anghela Gomez | Analista de Datos |
+| `database/` | Schemas and Bronze/Silver DDL |
+| `etl/bronze/` | Bulk load |
+| `etl/silver/` | Dimensions, facts, bridge, constraints |
+| `etl/gold/` | Materialized analytical views |
+| `etl/export/` | Aggregated CSV and optional Sheets export |
+| `scripts/` | Volume verification |
+| `docs/` | Dataset, pipeline, decisions, validation, and operational notes |
 
-## Entorno usado
+## Limitations and open work
 
-| Recurso | Valor |
+- The dataset contains ratings and tags, not verified movie viewing events.
+- The user population is selected by the source dataset's activity threshold; demographic and location attributes are not available.
+- Genome relevance is present for a subset of movies.
+- **USR-03 remains unimplemented in the current Gold SQL and is listed as open in the 18 October report**; the related [backlog issue #18](https://github.com/Diland-sketch/movielens-datawarehouse/issues/18) is still open. Confirm with the team before treating it as a final deliverable.
+- **Tableau is not complete in the current repository state:** no Tableau project/dashboard asset is tracked, the report lists BI as planned, and [issue #15](https://github.com/Diland-sketch/movielens-datawarehouse/issues/15) remains open. Reconfirm scope and status with the team before calling this a definitive roadmap item.
+- No fresh database execution or benchmark was performed for this documentation change.
+
+## Team and attribution
+
+Academic project, Team 07, Universidad Popular del Cesar, Advanced Databases course.
+
+| Team member | Role recorded in the repository |
 |---|---|
-| SO | Windows |
-| PostgreSQL | 17 (base `movielens_db`, UTF8) |
-| Herramientas | pgAdmin 4, VS Code, Python 3.13, Git/GitHub, dbdiagram.io |
+| Diland Lopez | Data Engineer |
+| Ivan Güette | Data Architect |
+| Anghela Gomez | Data Analyst |
+
+Dataset: [MovieLens 25M](https://grouplens.org/datasets/movielens/25m/) by GroupLens Research. The project does not redistribute source CSVs or row-level exports. Review the dataset's terms before reuse.
+
+### References
+
+- F. Maxwell Harper and Joseph A. Konstan. 2015. “The MovieLens Datasets: History and Context.” *ACM Transactions on Interactive Intelligent Systems* 5, 4: 19:1–19:19. [https://doi.org/10.1145/2827872](https://doi.org/10.1145/2827872).
+- Jesse Vig, Shilad Sen, and John Riedl. 2012. “The Tag Genome: Encoding Community Knowledge to Support Novel Interaction.” *ACM Transactions on Interactive Intelligent Systems* 2, 3: 13:1–13:44. [https://doi.org/10.1145/2362394.2362395](https://doi.org/10.1145/2362394.2362395).
+
+## Portfolio material
+
+See [PORTFOLIO.md](PORTFOLIO.md) for concise Spanish and English descriptions, CV bullets, technical competencies, and interview prompts.

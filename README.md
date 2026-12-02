@@ -51,7 +51,7 @@ The Tableau stage is documented as in progress; the diagram does not imply a ver
 - Store additive counts and sums in Gold, then derive averages from those measures.
 - Use a movie–genre bridge for multi-valued genres.
 
-Decision context and trade-offs are recorded in [ADR 0001](docs/architecture/adr/0001-medallion-postgresql.md) and the [project report](docs/05-silver-gold-exportacion.md).
+Decision context and trade-offs are recorded in [ADR 0001](docs/architecture/adr/0001-medallion-postgresql.md), [ADR 0002](docs/architecture/adr/0002-post-load-constraints.md), [ADR 0003](docs/architecture/adr/0003-source-semantics.md), and the [project report](docs/05-silver-gold-exportacion.md).
 
 ## Reproduce the documented pipeline
 
@@ -99,8 +99,8 @@ For safe credential handling and the exact scripts, follow the repository's [exp
 - The dataset contains ratings and tags, not verified movie viewing events.
 - The user population is selected by the source dataset's activity threshold; demographic and location attributes are not available.
 - Genome relevance is present for a subset of movies.
-- USR-03 is not covered by a Gold view in the cited report.
-- Tableau dashboards and the final project report are listed as pending in the repository notes.
+- **USR-03 remains unimplemented in the current Gold SQL and is listed as open in the 18 October report**; the related [backlog issue #18](https://github.com/Diland-sketch/movielens-datawarehouse/issues/18) is still open. Confirm with the team before treating it as a final deliverable.
+- **Tableau is not complete in the current repository state:** no Tableau project/dashboard asset is tracked, the report lists BI as planned, and [issue #15](https://github.com/Diland-sketch/movielens-datawarehouse/issues/15) remains open. Reconfirm scope and status with the team before calling this a definitive roadmap item.
 - No fresh database execution or benchmark was performed for this documentation change.
 
 ## Team and attribution
@@ -113,7 +113,12 @@ Academic project, Team 07, Universidad Popular del Cesar, Advanced Databases cou
 | Ivan Güette | Data Architect |
 | Anghela Gomez | Data Analyst |
 
-Dataset: [MovieLens 25M](https://grouplens.org/datasets/movielens/25m/) by GroupLens Research. The project does not redistribute source CSVs or row-level exports. Review the dataset's terms before reuse. Citation details are kept in the source README and GroupLens publication.
+Dataset: [MovieLens 25M](https://grouplens.org/datasets/movielens/25m/) by GroupLens Research. The project does not redistribute source CSVs or row-level exports. Review the dataset's terms before reuse.
+
+### References
+
+- F. Maxwell Harper and Joseph A. Konstan. 2015. “The MovieLens Datasets: History and Context.” *ACM Transactions on Interactive Intelligent Systems* 5, 4: 19:1–19:19. [https://doi.org/10.1145/2827872](https://doi.org/10.1145/2827872).
+- Jesse Vig, Shilad Sen, and John Riedl. 2012. “The Tag Genome: Encoding Community Knowledge to Support Novel Interaction.” *ACM Transactions on Interactive Intelligent Systems* 2, 3: 13:1–13:44. [https://doi.org/10.1145/2362394.2362395](https://doi.org/10.1145/2362394.2362395).
 
 ## Portfolio material
 

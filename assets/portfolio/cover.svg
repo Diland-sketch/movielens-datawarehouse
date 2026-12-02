@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="600" viewBox="0 0 1600 600" role="img" aria-labelledby="title desc">
+<title id="title">MovieLens 25M Data Warehouse</title>
+<desc id="desc">A dark navy technical portfolio cover with layered data architecture geometry and teal accents.</desc>
+<rect width="1600" height="600" fill="#0B1520"/>
+<g stroke="#A5B1BD" stroke-opacity=".18" fill="none">
+<path d="M0 500H1600M0 420H1600M0 340H1600M0 260H1600M0 180H1600"/>
+<path d="M100 0V600M220 0V600M340 0V600M460 0V600M580 0V600M700 0V600M820 0V600M940 0V600M1060 0V600M1180 0V600M1300 0V600M1420 0V600M1540 0V600"/>
+</g>
+<g fill="#132A37" stroke="#50D4CE" stroke-width="2">
+<path d="M1040 176l180-88 180 88-180 88z"/><path d="M1040 176v155l180 90V264z"/><path d="M1400 176v155l-180 90V264z"/>
+<path d="M1080 345l140-68 140 68-140 70z"/><path d="M1080 345v90l140 70v-90z"/><path d="M1360 345v90l-140 70v-90z"/>
+</g>
+<g fill="#50D4CE"><circle cx="1040" cy="176" r="7"/><circle cx="1220" cy="88" r="7"/><circle cx="1400" cy="176" r="7"/><circle cx="1220" cy="264" r="7"/></g>
+<text x="110" y="208" fill="#F5F6F8" font-family="Inter,Arial,sans-serif" font-size="28" letter-spacing="6">DATA ENGINEERING PORTFOLIO</text>
+<text x="110" y="300" fill="#F5F6F8" font-family="Inter,Arial,sans-serif" font-size="60" font-weight="700">MovieLens 25M</text>
+<text x="110" y="356" fill="#A5B1BD" font-family="Inter,Arial,sans-serif" font-size="30">Data Warehouse · PostgreSQL 17 · Dimensional Analytics</text>
+<rect x="110" y="405" width="128" height="4" rx="2" fill="#50D4CE"/>
+</svg>

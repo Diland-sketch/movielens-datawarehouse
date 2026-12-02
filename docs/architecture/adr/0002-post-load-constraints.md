@@ -3,7 +3,7 @@
 - **Status:** Accepted for the documented implementation
 - **Decision date:** Implementation documented on 18 October 2026; ADR written 2 December 2026
 - **Scope:** Bronze and Silver load order
-- **Evidence:** `etl/bronze/02_cargar_bronze.sql`, `etl/silver/08_restricciones.sql`, and [code review](../../../04-code-review-etl.md)
+- **Evidence:** `etl/bronze/02_cargar_bronze.sql`, `etl/silver/08_restricciones.sql`, and [code review](../../04-code-review-etl.md)
 
 ## Context
 

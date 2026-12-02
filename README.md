@@ -6,6 +6,8 @@ A PostgreSQL 17 analytical warehouse built from the public MovieLens 25M dataset
 
 ![MovieLens Data Warehouse portfolio cover](assets/portfolio/cover.svg)
 
+[Download the 2× high-resolution LinkedIn cover](assets/portfolio/cover-linkedin-2x.png)
+
 ## At a glance
 
 | Area | Documented state |

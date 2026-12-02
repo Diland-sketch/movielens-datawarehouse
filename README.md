@@ -2,8 +2,6 @@
 
 A PostgreSQL 17 analytical warehouse built from the public MovieLens 25M dataset. The academic team modeled ratings, tags, and genome relevance as a dimensional constellation and organized the work in Bronze, Silver, and Gold layers.
 
-> **Evidence date:** reported project results are from 18 October 2026. They are historical measurements documented by the team, not a fresh run from this documentation branch. See [the detailed Silver/Gold report](docs/05-silver-gold-exportacion.md).
-
 ![MovieLens Data Warehouse portfolio cover](assets/portfolio/cover.svg)
 
 [Download the 2× high-resolution LinkedIn cover](assets/portfolio/cover-linkedin-2x.png)
@@ -18,6 +16,8 @@ A PostgreSQL 17 analytical warehouse built from the public MovieLens 25M dataset
 | Gold | 12 materialized views covering 20 of 21 analytical requirements; USR-03 remains open |
 | Export | Python exports 12 CSV files; optional Google Sheets export creates 11 sheets |
 | BI | Tableau dashboards are documented as in progress |
+
+The project report dates these results to 18 October 2026. The figures are historical team measurements, not a fresh run from this documentation branch; see [the detailed Silver/Gold report](docs/05-silver-gold-exportacion.md).
 
 These counts and states come from the repository's October 2026 run notes. The performance comparison in the report covers one query only: 4,435 ms on Silver versus 4.4 ms on Gold under the recorded environment. It should not be generalized to other queries or machines.
 
@@ -43,6 +43,16 @@ flowchart LR
 ```
 
 The Tableau stage is documented as in progress; the diagram does not imply a verified automated Tableau connection.
+
+## Technologies and capabilities
+
+| Area | Implementation |
+|---|---|
+| Warehouse | PostgreSQL 17, SQL/PLpgSQL, schemas and relational constraints |
+| Ingestion and transformation | PostgreSQL `COPY`, SQL ELT across Bronze, Silver, and Gold |
+| Analytics | Dimensional constellation, fact grain design, genre bridge, materialized views |
+| Export | Python CSV export; optional Google Sheets API integration |
+| BI status | Tableau work is documented as in progress; no Tableau project is tracked |
 
 ## Engineering decisions
 

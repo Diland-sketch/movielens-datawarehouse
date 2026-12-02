@@ -3,7 +3,7 @@
 - **Status:** Accepted for the documented analytical model
 - **Decision date:** Implementation documented on 18 October 2026; ADR written 2 December 2026
 - **Scope:** Movie metadata and user-provided tags in Silver
-- **Evidence:** `etl/silver/03_dim_pelicula.sql`, `etl/silver/06_etiquetas.sql`, and [Silver/Gold report](../../../05-silver-gold-exportacion.md)
+- **Evidence:** `etl/silver/03_dim_pelicula.sql`, `etl/silver/06_etiquetas.sql`, and [Silver/Gold report](../../05-silver-gold-exportacion.md)
 
 ## Context
 
